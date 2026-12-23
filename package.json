@@ -1,0 +1,63 @@
+{
+  "name": "plavnik",
+  "productName": "Plavnik",
+  "version": "1.1.0",
+  "description": "Плавник — браузер на движке Chromium",
+  "main": "src/main.js",
+  "author": "Plavnik",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron tools/icon.js",
+    "build": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "homepage": "https://kreeper-ux.github.io/plavnik/",
+  "repository": "github:kreeper-ux/plavnik",
+  "build": {
+    "appId": "Plavnik.Browser",
+    "productName": "Plavnik",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "assets/**",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "ru",
+      "en-US",
+      "uk",
+      "he"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Plavnik",
+      "runAfterFinish": true,
+      "artifactName": "Plavnik-Setup.${ext}",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerLanguages": [
+        "ru_RU",
+        "en_US"
+      ],
+      "language": "1049",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

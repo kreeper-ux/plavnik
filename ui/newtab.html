@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Новая вкладка</title>
+<link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="newtab.css"></head><body>
+<canvas id="water" aria-hidden="true"></canvas>
+<main><h1 id="title">Плавник</h1>
+<form id="search"><span id="brand"></span><input id="q" autocomplete="off" spellcheck="false" aria-label="Поиск или адрес"><button aria-label="Найти" title="Найти"></button></form>
+<div id="sites"></div><p id="note" hidden>История, cookie и подсказки поисковика здесь не сохраняются и исчезнут вместе с окном. Скачанные файлы и закладки останутся. Провайдер и сами сайты по-прежнему видят ваши посещения.</p></main>
+<dialog id="edit"><form method="dialog"><h2>Сайт на стартовой странице</h2><label>Название<input name="title" required maxlength="80"></label><label>Адрес<input name="url" required></label><p id="bad" hidden>Введите адрес сайта, например example.com</p>
+<div class="actions"><button class="btn primary" value="save">Сохранить</button><button class="btn" value="cancel" formnovalidate>Отмена</button><button class="btn" id="drop" value="drop" formnovalidate>Удалить</button></div></form></dialog>
+<script src="common.js"></script><script src="newtab.js"></script></body></html>

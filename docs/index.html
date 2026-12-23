@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плавник — браузер для Windows</title>
+<meta name="description" content="Плавник — бесплатный браузер на Chromium с плавными анимациями, блокировкой трекеров и аккаунтом, который шифруется вашим паролем.">
+<meta property="og:title" content="Плавник — браузер для Windows"><meta property="og:description" content="Плавные вкладки, блокировка трекеров и аккаунт без почты и сервера."><meta property="og:image" content="https://kreeper-ux.github.io/plavnik/img/home.png"><meta property="og:url" content="https://kreeper-ux.github.io/plavnik/">
+<link rel="icon" href="img/icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fin" viewBox="0 0 24 24"><path d="M2.5 20C8.5 18.5 9 6.5 19.5 3c-2.6 6-1.8 12.5 2 17z"/></symbol></svg>
+<header><a class="logo" href="#top"><svg><use href="#fin"/></svg>Плавник</a><nav><a href="#features">Возможности</a><a href="#account">Аккаунт</a><a href="#questions">Вопросы</a><a href="https://github.com/kreeper-ux/plavnik">GitHub</a></nav></header>
+<main id="top">
+<section class="hero">
+  <h1>Браузер с&nbsp;плавным ходом</h1>
+  <p>Вкладки перетекают одна в другую, трекеры остаются за бортом, а&nbsp;ваши данные&nbsp;— под вашим паролем.</p>
+  <a class="get" href="https://github.com/kreeper-ux/plavnik/releases/latest/download/Plavnik-Setup.exe">Скачать для Windows</a>
+  <small class="sys">Бесплатно. Windows 10 и 11, 64-бит, 108&nbsp;МБ</small>
+  <div class="sea"><canvas id="back" aria-hidden="true"></canvas><img src="img/home.png" width="1280" height="820" alt="Стартовая страница Плавника: поиск, любимые сайты и плавник над водой"><canvas id="front" aria-hidden="true"></canvas></div>
+</section>
+<div class="deep">
+<section id="features" class="split">
+  <div><h2>Привычный браузер, только&nbsp;спокойнее</h2><p>Внутри Chromium&nbsp;— тот же движок, что у&nbsp;Chrome и&nbsp;Яндекс Браузера, поэтому сайты открываются как обычно.</p></div>
+  <dl>
+    <div><dt>Вкладки</dt><dd>Перетаскивайте, закрепляйте, выключайте звук, возвращайте закрытые по&nbsp;Ctrl+Shift+T.</dd></div>
+    <div><dt>Адресная строка</dt><dd>Ищет в&nbsp;DuckDuckGo, Яндексе, Google или Bing&nbsp;— выбираете вы. Подсказывает из&nbsp;истории и&nbsp;закладок.</dd></div>
+    <div><dt>Без слежки</dt><dd>Блокирует известные рекламные и&nbsp;следящие сети и&nbsp;непрошеные окна. Статистику о&nbsp;вас браузер не&nbsp;собирает.</dd></div>
+    <div><dt>Приватное окно</dt><dd>История и&nbsp;cookie исчезают, как только вы&nbsp;его закроете.</dd></div>
+    <div><dt>Горячие клавиши</dt><dd>Привязаны к&nbsp;месту на&nbsp;клавиатуре, а&nbsp;не&nbsp;к&nbsp;букве, поэтому раскладку переключать не&nbsp;нужно.</dd></div>
+  </dl>
+</section>
+<section class="look">
+  <h2>Перекрасьте под себя</h2>
+  <p>Светлая и&nbsp;тёмная темы, пять цветов плавника. Анимации можно ускорить или выключить.</p>
+  <div class="pick" role="group" aria-label="Цвет плавника"><button data-c="#ff7a52" aria-pressed="true">Кои</button><button data-c="#4fd0d8" aria-pressed="false">Лагуна</button><button data-c="#93d47f" aria-pressed="false">Водоросли</button><button data-c="#cda4fa" aria-pressed="false">Медуза</button><button data-c="#f3bd4f" aria-pressed="false">Янтарь</button></div>
+  <img loading="lazy" src="img/settings.png" width="1280" height="820" alt="Настройки Плавника: тема, цвет, анимации, панель закладок">
+</section>
+<section id="account" class="split wide">
+  <div><h2>Аккаунт, к&nbsp;которому есть ключ только у&nbsp;вас</h2><p>Придумайте логин и&nbsp;пароль. Почта и&nbsp;телефон не&nbsp;нужны, сервера у&nbsp;Плавника нет.</p><p>Закладки, история и&nbsp;настройки лежат в&nbsp;одном файле, зашифрованном вашим паролем. Положите его в&nbsp;папку OneDrive, Яндекс&nbsp;Диска, Google&nbsp;Диска или Dropbox&nbsp;— и&nbsp;войдите на&nbsp;другом компьютере.</p><p>Запомните пароль: восстановить его не&nbsp;сможет никто, в&nbsp;том числе мы.</p></div>
+  <img loading="lazy" src="img/account.png" width="1280" height="820" alt="Страница аккаунта: что синхронизировать и где хранить">
+</section>
+<section id="questions">
+  <h2>Перед установкой</h2>
+  <details><summary>Windows показывает синее окно с&nbsp;предупреждением</summary><p>У&nbsp;Плавника пока нет платной цифровой подписи, поэтому Windows не&nbsp;знает издателя. Если вы&nbsp;скачали файл с&nbsp;этой страницы и&nbsp;готовы продолжить, нажмите «Подробнее», затем «Выполнить в&nbsp;любом случае». Исходный код открыт, его можно <a href="https://github.com/kreeper-ux/plavnik">проверить и&nbsp;собрать самому</a>.</p></details>
+  <details><summary>Чего пока нет</summary><p>Расширений из&nbsp;магазина Chrome, сохранения паролей сайтов и&nbsp;версий для macOS, Linux и&nbsp;телефонов. Фильмы с&nbsp;защитой от&nbsp;копирования, например на&nbsp;Netflix, скорее всего, не&nbsp;откроются.</p></details>
+  <details><summary>Как обновляться</summary><p>Автоматических обновлений пока нет. Скачайте новую версию здесь и&nbsp;установите поверх: закладки и&nbsp;настройки сохранятся. Следите за&nbsp;<a href="https://github.com/kreeper-ux/plavnik/releases">выпусками на&nbsp;GitHub</a>: в&nbsp;них приходят исправления безопасности.</p></details>
+  <details><summary>Как удалить</summary><p>Параметры Windows, раздел «Приложения», Plavnik, «Удалить».</p></details>
+</section>
+<section class="floor"><h2>Готовы нырнуть?</h2><a class="get" href="https://github.com/kreeper-ux/plavnik/releases/latest/download/Plavnik-Setup.exe">Скачать для Windows</a><p class="foot">Версия 1.1.0. Код открыт под лицензией MIT. <a href="https://github.com/kreeper-ux/plavnik/releases">Все выпуски</a></p></section>
+</div>
+</main>
+<dialog id="thanks"><h2>Загрузка началась</h2><ol><li>Откройте <b>Plavnik-Setup.exe</b> из&nbsp;папки загрузок.</li><li>Если Windows покажет предупреждение, нажмите «Подробнее» и&nbsp;«Выполнить в&nbsp;любом случае». Подписи у&nbsp;файла пока нет.</li><li>Выберите папку. Ярлык появится на&nbsp;рабочем столе сам.</li></ol><p>Не&nbsp;скачивается? <a href="https://github.com/kreeper-ux/plavnik/releases/latest">Возьмите файл на&nbsp;GitHub</a>.</p><form method="dialog"><button>Закрыть</button></form></dialog>
+<script src="site.js"></script>
+</body></html>
