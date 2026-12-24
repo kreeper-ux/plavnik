@@ -189,6 +189,24 @@ class Win {
     const push = () => t.win.push();
     wc.on('did-start-loading', () => { t.loading = true; push(); });
     wc.on('did-stop-loading', () => { t.loading = false; push(); });
+    // Имя браузера для скриптов страницы входа Google (заголовок самого перехода ставит core).
+    // Через эмуляцию, а не setUserAgent: тот посреди переадресации роняет процесс.
+    const introduce = (d) => {
+      if (!d.isMainFrame || d.isSameDocument) return;
+      try {
+        if (core.userAgentFor(d.url) !== core.fullUA) { if (wc.debugger.isAttached()) wc.debugger.detach(); return; }
+        if (!wc.debugger.isAttached()) wc.debugger.attach('1.3');
+        wc.debugger.sendCommand('Emulation.setUserAgentOverride', { userAgent: core.fullUA, ...(core.uaHints && { userAgentMetadata: core.uaHints }) }).catch(() => {});
+      } catch {}
+    };
+    wc.on('did-start-navigation', introduce);
+    wc.on('did-redirect-navigation', introduce);
+    // Настоящие сведения о версии движка: без них эмуляция сделала бы navigator.userAgentData пустым.
+    wc.on('dom-ready', async () => {
+      if (core.uaHints) return;
+      const code = "navigator.userAgentData?.getHighEntropyValues(['architecture','bitness','fullVersionList','model','platformVersion','wow64'])";
+      core.uaHints ??= await wc.executeJavaScriptInIsolatedWorld(999, [{ code }]).catch(() => null);
+    });
     wc.on('did-start-navigation', (d) => { if (d.isMainFrame && !d.isSameDocument) { t.blocked = 0; t.win.dropPrompts(t); } });
     wc.on('did-navigate', (_e, url, code) => {
       t.url = url; t.icon = core.icon(url); t.title = ''; t.failed = false;

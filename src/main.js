@@ -7,11 +7,13 @@ app.setName('Plavnik');
 const custom = app.commandLine.getSwitchValue('user-data-dir');
 app.setPath('userData', custom || path.join(app.getPath('appData'), 'Plavnik'));
 app.setAppUserModelId('Plavnik.Browser');
-// Сайтам представляемся тем, чем являемся, — Chromium, без служебных меток оболочки.
+// Сайтам представляемся как Chromium, без служебных меток оболочки: с ними не работают WhatsApp Web и Teams.
+const fullUA = app.userAgentFallback;
 app.userAgentFallback = app.userAgentFallback.replace(/\s(Electron|Plavnik|plavnik)\/\S+/g, '');
 protocol.registerSchemesAsPrivileged([{ scheme: 'plavnik', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 const core = require('./core');
+core.fullUA = fullUA;
 const { Win, HOME } = require('./window');
 const { ENGINES, parse } = require('./address');
 const { search } = require('./search');

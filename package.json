@@ -1,7 +1,7 @@
 {
   "name": "plavnik",
   "productName": "Plavnik",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Плавник — браузер на движке Chromium",
   "main": "src/main.js",
   "author": "Plavnik",

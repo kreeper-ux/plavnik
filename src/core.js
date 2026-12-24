@@ -229,6 +229,10 @@ const ALWAYS = ['fullscreen', 'pointerLock', 'clipboard-sanitized-write', 'keybo
 const ASK = { media: 'камеру и микрофон', geolocation: 'ваше местоположение', notifications: 'уведомления', 'clipboard-read': 'буфер обмена', midi: 'MIDI-устройства', midiSysex: 'MIDI-устройства', 'idle-detection': 'данные о вашей активности', 'storage-access': 'свои файлы cookie на этом сайте' };
 core.ASK = ASK;
 
+// Вход Google отклоняет браузер, который похож на Chrome, но им не является. Там называем себя полностью: Plavnik и Electron.
+const SIGN_IN = ['accounts.google.com', 'accounts.youtube.com'];
+core.userAgentFor = (url) => { try { if (SIGN_IN.includes(new URL(url).hostname)) return core.fullUA; } catch {} return app.userAgentFallback; };
+
 const originOf = (u) => { try { return new URL(u).origin; } catch { return ''; } };
 
 core.setupSession = (ses, incognito) => {
@@ -291,6 +295,7 @@ core.setupSession = (ses, incognito) => {
   });
   ses.webRequest.onBeforeSendHeaders((d, done) => {
     if (core.settings.data.gpc) { d.requestHeaders['Sec-GPC'] = '1'; d.requestHeaders.DNT = '1'; }
+    if (d.resourceType === 'mainFrame') d.requestHeaders['User-Agent'] = core.userAgentFor(d.url);
     done({ requestHeaders: d.requestHeaders });
   });
   ses.on('will-download', (_e, item, wc) => onDownload(item, wc, incognito));
