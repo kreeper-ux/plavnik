@@ -37,7 +37,7 @@ const DEFAULTS = {
   bookmarksBar: 'newtab',
   showHome: false,
   homepage: '',
-  engine: 'duck',
+  engine: 'plavnik',
   suggest: true,
   startup: 'newtab',
   downloadDir: '',

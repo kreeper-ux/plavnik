@@ -154,13 +154,15 @@ function progress(on) {
 // ——— Адресная строка ———
 const url = $('url');
 let items = [], index = 0, typed = '', seq = 0, editing = false, lastUrl = null, lastActive = null;
+// На странице нашего поиска в строке виден сам запрос, а не служебный адрес.
+const shown = () => { const m = /^plavnik:\/\/browser\/search\?q=(.*)$/.exec(state.url); try { return m ? decodeURIComponent(m[1]) : state.url; } catch { return state.url; } };
 function showUrl() {
-  const u = state.url;
+  const u = shown();
   url.value = u;
-  const m = /^(https?:\/\/)(?:www\.)?([^/?#]+)(.*)$/.exec(u);
+  const m = u === state.url && /^(https?:\/\/)(?:www\.)?([^/?#]+)(.*)$/.exec(u);
   let rest = m ? m[3] : u;
-  try { rest = decodeURI(rest); } catch {}
-  $('pretty').replaceChildren(...(m ? [m[1] === 'http://' ? 'http://' : '', el('b', {}, m[2]), rest === '/' ? '' : rest] : [rest.replace(/^plavnik:\/\/browser\//, 'plavnik://')]));
+  if (u === state.url) try { rest = decodeURI(rest); } catch {}
+  $('pretty').replaceChildren(...(u !== state.url ? [el('b', {}, u)] : m ? [m[1] === 'http://' ? 'http://' : '', el('b', {}, m[2]), rest === '/' ? '' : rest] : [rest.replace(/^plavnik:\/\/browser\//, 'plavnik://')]));
 }
 function closeList() { seq++; items = []; index = 0; ui.cmd('hideSuggest'); }
 function drawList() {
@@ -168,7 +170,7 @@ function drawList() {
   ui.cmd('showSuggest', items, index, { x: r.x, y: r.bottom - 8, width: r.width });
 }
 url.onfocus = () => setTimeout(() => { if (!editing) url.select(); }, 0);
-url.onblur = () => { setTimeout(() => { if (document.activeElement !== url || !document.hasFocus()) { closeList(); if (!editing) showUrl(); } }, 160); if (url.value === '' || url.value === state.url) editing = false; };
+url.onblur = () => { setTimeout(() => { if (document.activeElement !== url || !document.hasFocus()) { closeList(); if (!editing) showUrl(); } }, 160); if (url.value === '' || url.value === shown()) editing = false; };
 url.oninput = async (e) => {
   editing = true;
   typed = url.value;

@@ -83,7 +83,7 @@ function adopt(m, sync, keepHistory) {
     if (kept.length + m.history.length !== mine.length) { core.history.data = [...kept, ...m.history]; core.history.save(); core.broadcast('history'); }
   }
   if (sync.settings && m.settingsAt > meta.data.settingsAt) {
-    for (const [k, v] of Object.entries(m.settings)) if (!LOCAL_ONLY.includes(k) && JSON.stringify(v) !== JSON.stringify(core.settings.data[k])) core.setSetting(k, v);
+    for (const [k, v] of Object.entries(m.settings)) if (!LOCAL_ONLY.includes(k) && (k !== 'engine' || m.settings.ownSearch) && JSON.stringify(v) !== JSON.stringify(core.settings.data[k])) core.setSetting(k, v);
     meta.data.settingsAt = m.settingsAt;
     meta.save();
   }

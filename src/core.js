@@ -5,10 +5,11 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { open, DEFAULTS } = require('./store');
 const { blocked } = require('./blocklist');
-const { ENGINES } = require('./address');
+const { ENGINES, parse } = require('./address');
+const { suggestUrl, forget } = require('./search');
 
 const UI_DIR = path.join(__dirname, '..', 'ui');
-const PAGE_FILES = { newtab: 'newtab.html', account: 'manage.html', settings: 'manage.html', history: 'manage.html', bookmarks: 'manage.html', downloads: 'manage.html' };
+const PAGE_FILES = { newtab: 'newtab.html', search: 'search.html', account: 'manage.html', settings: 'manage.html', history: 'manage.html', bookmarks: 'manage.html', downloads: 'manage.html' };
 
 const core = {
   windows: new Set(),
@@ -18,6 +19,9 @@ const core = {
 
 core.load = () => {
   core.settings = open('settings', structuredClone(DEFAULTS));
+  // Свой поиск появился в 1.2: один раз переводим на него тех, у кого был Google или прежний DuckDuckGo по умолчанию.
+  const s = core.settings.data;
+  if (!s.ownSearch) { if (s.engine === 'duck' || !ENGINES[s.engine]) s.engine = 'plavnik'; s.ownSearch = true; core.settings.save(); }
   core.history = open('history', []);
   core.bookmarks = open('bookmarks', []);
   core.favicons = open('favicons', {});
@@ -104,11 +108,7 @@ core.removeBookmark = (url) => {
 };
 
 // ——— Подсказки адресной строки ———
-core.suggest = async (text, win) => {
-  const { parse } = require('./address');
-  const s = core.settings.data;
-  const target = parse(text, s.engine);
-  if (!target) return [];
+core.local = (text, limit = 5) => {
   const words = text.toLowerCase().trim().split(/\s+/);
   const hit = (x) => { const hay = (x.title + ' ' + x.url).toLowerCase(); return words.every((w) => hay.includes(w)); };
   const bare = (u) => u.replace(/^https?:\/\/(www\.)?/, '');
@@ -129,19 +129,27 @@ core.suggest = async (text, win) => {
     if (bare(e.url).toLowerCase().startsWith(words[0])) e.score += 10;
     if (new URL(e.url).pathname === '/') e.score += 1;
   }
-  const local = [...scored.values()].sort((a, b) => b.score - a.score).slice(0, 5)
+  return [...scored.values()].sort((a, b) => b.score - a.score).slice(0, limit)
     .map((e) => ({ ...e, icon: core.icon(e.url) }));
+};
+core.suggest = async (text, win) => {
+  const s = core.settings.data;
+  const engine = ENGINES[s.engine];
+  const target = parse(text, s.engine);
+  if (!target) return [];
+  const local = core.local(text);
+  const from = s.engine === 'plavnik' ? suggestUrl(text.trim()) : engine.s && engine.s + encodeURIComponent(text);
 
   const first = { type: target.kind, url: target.url, title: text.trim() };
   let remote = [];
   // Запросы к поисковику не отправляем в приватном окне и для явных адресов.
-  if (s.suggest && !win.incognito && target.kind === 'search') {
+  if (from && s.suggest && !win.incognito && target.kind === 'search') {
     try {
-      const r = await win.session.fetch(ENGINES[s.engine].s + encodeURIComponent(text), { signal: AbortSignal.timeout(900), credentials: 'omit' });
+      const r = await win.session.fetch(from, { signal: AbortSignal.timeout(900), credentials: 'omit' });
       const charset = /charset=([\w-]+)/i.exec(r.headers.get('content-type') || '')?.[1] || 'utf-8';
       const json = JSON.parse(new TextDecoder(charset).decode(await r.arrayBuffer()));
       remote = json[1].filter((t) => typeof t === 'string' && t.toLowerCase() !== text.trim().toLowerCase()).slice(0, 5)
-        .map((t) => ({ type: 'search', title: t, url: ENGINES[s.engine].q + encodeURIComponent(t) }));
+        .map((t) => ({ type: 'search', title: t, url: engine.q + encodeURIComponent(t) }));
     } catch {}
   }
   return [first, ...local.filter((e) => e.url !== first.url), ...remote].slice(0, 9);
@@ -291,7 +299,7 @@ core.setupSession = (ses, incognito) => {
 
 core.clearData = async (what, onExit) => {
   const ses = session.defaultSession;
-  if (what.includes('history')) { if (!onExit) core.account.cleared(); core.history.data = []; core.history.save(); core.favicons.data = {}; core.favicons.save(); core.broadcast('history'); }
+  if (what.includes('history')) { forget(ses); if (!onExit) core.account.cleared(); core.history.data = []; core.history.save(); core.favicons.data = {}; core.favicons.save(); core.broadcast('history'); }
   if (what.includes('cookies')) await ses.clearStorageData();
   if (what.includes('cache')) { await ses.clearCache(); await ses.clearCodeCaches({}); }
   if (what.includes('downloads')) core.clearDownloads();

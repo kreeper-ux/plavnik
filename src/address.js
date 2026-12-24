@@ -1,18 +1,20 @@
 // Адресная строка: что ввёл человек — адрес или поисковый запрос.
 const ENGINES = {
-  google: { name: 'Google', q: 'https://www.google.com/search?q=', s: 'https://suggestqueries.google.com/complete/search?client=firefox&q=' },
-  yandex: { name: 'Яндекс', q: 'https://yandex.ru/search/?text=', s: 'https://suggest.yandex.ru/suggest-ff.cgi?part=' },
+  plavnik: { name: 'Плавник', q: 'plavnik://browser/search?q=' },
   duck: { name: 'DuckDuckGo', q: 'https://duckduckgo.com/?q=', s: 'https://duckduckgo.com/ac/?type=list&q=' },
+  yandex: { name: 'Яндекс', q: 'https://yandex.ru/search/?text=', s: 'https://suggest.yandex.ru/suggest-ff.cgi?part=' },
+  brave: { name: 'Brave Search', q: 'https://search.brave.com/search?q=' },
   bing: { name: 'Bing', q: 'https://www.bing.com/search?q=', s: 'https://api.bing.com/osjson.aspx?query=' },
 };
 const PAGES = ['newtab', 'account', 'settings', 'history', 'bookmarks', 'downloads'];
 
-const search = (text, engine) => (ENGINES[engine] || ENGINES.google).q + encodeURIComponent(text);
+const search = (text, engine) => (ENGINES[engine] || ENGINES.plavnik).q + encodeURIComponent(text);
 
 // → { url, kind: 'url' | 'search', guessed } ; guessed = протокол подставили мы
 function parse(input, engine) {
   const text = input.trim();
   if (!text) return null;
+  if (text.startsWith(ENGINES.plavnik.q)) return { url: text, kind: 'url' };
   const internal = text.match(/^plavnik:\/\/(?:browser\/)?(\w+)\/?$/i);
   if (internal && PAGES.includes(internal[1].toLowerCase())) {
     return { url: 'plavnik://browser/' + internal[1].toLowerCase(), kind: 'url' };

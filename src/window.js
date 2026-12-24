@@ -2,7 +2,7 @@
 const { BrowserWindow, WebContentsView, session, nativeTheme, clipboard, dialog, shell, app } = require('electron');
 const path = require('path');
 const core = require('./core');
-const { parse, search } = require('./address');
+const { ENGINES, parse, search } = require('./address');
 const { errorScript } = require('./errorpage');
 
 const UI = path.join(__dirname, '..', 'ui');
@@ -544,7 +544,7 @@ class Win {
   async editBookmark(url, title, at, fresh) {
     const r = await this.dialog({ title: fresh ? 'Закладка добавлена' : 'Изменить закладку', fields: [{ name: 'title', label: 'Название', value: title }, { name: 'url', label: 'Адрес', value: url }], buttons: [{ id: 'save', label: 'Готово', primary: true }, { id: 'remove', label: 'Удалить' }] }, at);
     if (r?.id === 'remove') return core.removeBookmark(url);
-    if (r?.id === 'save' && r.values.url) core.saveBookmark(parse(r.values.url, 'google').url, r.values.title || r.values.url, url);
+    if (r?.id === 'save' && r.values.url) core.saveBookmark(parse(r.values.url).url, r.values.title || r.values.url, url);
   }
   star(at) {
     const t = this.active;
@@ -555,6 +555,7 @@ class Win {
   }
   async siteInfo(at) {
     const t = this.active;
+    if (t.url.startsWith(ENGINES.plavnik.q)) return this.dialog({ title: 'Поиск Плавника', text: 'Страницу рисует сам браузер. Запрос отправляется в открытый индекс Mwmbl и Википедию, без cookie. В историю он не попадает.', buttons: [{ id: 'ok', label: 'Понятно', primary: true }] }, at);
     if (t.url.startsWith('plavnik:')) return this.dialog({ title: 'Страница Плавника', text: 'Это встроенная страница браузера. Она хранится на вашем компьютере.', buttons: [{ id: 'ok', label: 'Понятно', primary: true }] }, at);
     const u = new URL(t.url);
     const all = this.session.plavnikDecisions();

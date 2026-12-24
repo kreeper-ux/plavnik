@@ -14,12 +14,13 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'plavnik', privileges: { standar
 const core = require('./core');
 const { Win, HOME } = require('./window');
 const { ENGINES, parse } = require('./address');
+const { search } = require('./search');
 const { flushAll } = require('./store');
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else start();
 
-const urlsFrom = (argv) => argv.slice(1).filter((a) => /^https?:\/\//i.test(a) || (/\.(html?|pdf|svg|mhtml)$/i.test(a) && fs.existsSync(a))).map((a) => parse(path.isAbsolute(a) || /^https?:/i.test(a) ? a : path.resolve(a), 'google').url);
+const urlsFrom = (argv) => argv.slice(1).filter((a) => /^https?:\/\//i.test(a) || (/\.(html?|pdf|svg|mhtml)$/i.test(a) && fs.existsSync(a))).map((a) => parse(path.isAbsolute(a) || /^https?:/i.test(a) ? a : path.resolve(a)).url);
 
 // ——— Восстановление вкладок ———
 const snapshot = (w) => ({ bounds: w.bw.getNormalBounds(), maximized: w.bw.isMaximized(), active: Math.max(0, w.tabs.indexOf(w.active)), tabs: w.tabs.map((t) => ({ url: t.url, title: t.title, icon: t.icon, pinned: t.pinned })) });
@@ -145,13 +146,14 @@ const picked = new Set(); // файлы, которые человек сам в
 const PAGE = {
   info: (t) => ({
     settings: core.settings.data, incognito: t.win.incognito,
-    engines: Object.entries(ENGINES).map(([id, e]) => ({ id, name: e.name })),
+    engines: Object.entries(ENGINES).map(([id, e]) => ({ id, name: e.name, url: /^https/.test(e.q) ? e.q : '' })),
     downloadDir: core.settings.data.downloadDir || app.getPath('downloads'),
     version: app.getVersion(), chromium: process.versions.chrome, packaged: app.isPackaged,
     icons: Object.fromEntries(core.settings.data.shortcuts.map((s) => [s.url, core.icon(s.url)])),
   }),
   set: (_t, key, value) => core.setSetting(key, value),
   open: (t, text, newTab) => t.win.openInput(String(text), { newTab: !!newTab }),
+  search: async (t, text) => ({ ...await search(t.win.session, String(text)), local: t.win.incognito ? [] : core.local(String(text), 3) }),
   history: (_t, query, limit = 200) => {
     const words = String(query || '').toLowerCase().split(/\s+/).filter(Boolean);
     const out = [];
@@ -165,7 +167,7 @@ const PAGE = {
   },
   removeHistory: (_t, time, url) => { core.history.data = core.history.data.filter((h) => h.time !== time || h.url !== url); core.history.save(); core.account.bury('h', time + url); },
   bookmarks: () => core.bookmarks.data.map((b) => ({ ...b, icon: core.icon(b.url) })),
-  saveBookmark: (_t, url, title, old) => { const u = parse(url, 'google'); if (u?.kind === 'url') core.saveBookmark(u.url, title || u.url, old); return u?.kind === 'url'; },
+  saveBookmark: (_t, url, title, old) => { const u = parse(url); if (u?.kind === 'url') core.saveBookmark(u.url, title || u.url, old); return u?.kind === 'url'; },
   removeBookmark: (_t, url) => core.removeBookmark(url),
   downloads: (t) => core.visibleDownloads(t.win.incognito),
   download: (_t, id, action) => core.downloadAction(id, action),
